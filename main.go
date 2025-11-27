@@ -2,7 +2,10 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"os"
+	"path/filepath"
+	"strings"
 
 	"github.com/charmbracelet/fang"
 	"github.com/spf13/cobra"
@@ -31,12 +34,16 @@ func newRootCommand() *cobra.Command {
 }
 
 func newIndexCommand() *cobra.Command {
-	return &cobra.Command{
+	var indexPath string
+	cmd := &cobra.Command{
 		Use:   "index <dir>",
 		Short: "Index Markdown notes under a directory.",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			root := args[0]
+			if _, err := os.Stat(root); err != nil {
+				return err
+			}
 			Titleln("Indexing %s", root)
 
 			corpus, err := BuildCorpus(root)
@@ -44,18 +51,38 @@ func newIndexCommand() *cobra.Command {
 				return err
 			}
 
+			path := indexPath
+			if path == "" {
+				path = defaultIndexPath(root)
+			} else if !filepath.IsAbs(path) {
+				path = filepath.Join(root, path)
+			}
+
+			saved, err := SaveCorpus(path, corpus)
+			if err != nil {
+				return err
+			}
+
 			Successln("Indexed %d documents", corpus.N)
 			Infopln("Vocabulary size: %d tokens", len(corpus.DF))
 			Infopln("Average document length: %.2f tokens", corpus.AvgLen)
+			Infopln("Index saved to %s", saved)
 			return nil
 		},
 	}
+
+	cmd.Flags().StringVar(&indexPath, "index", "", "Path to write the index (default .okapinote/index.json under root)")
+	return cmd
 }
 
 func newSearchCommand() *cobra.Command {
-	return &cobra.Command{
+	var indexPath string
+	var method string
+	var limit int
+
+	cmd := &cobra.Command{
 		Use:   "search <query>",
-		Short: "Search indexed notes (tokenization preview for now).",
+		Short: "Search indexed notes using TF-IDF scoring.",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			query := args[0]
@@ -66,15 +93,50 @@ func newSearchCommand() *cobra.Command {
 				return nil
 			}
 
-			Titleln("Query tokens")
-			for i, token := range tokens {
-				Infopln("%d. %s", i+1, token)
+			path := indexPath
+			if path == "" {
+				root, err := os.Getwd()
+				if err != nil {
+					return err
+				}
+				path = defaultIndexPath(root)
 			}
 
-			Warningln("Full search ranking is not implemented yet.")
+			corpus, err := LoadCorpus(path)
+			if err != nil {
+				return err
+			}
+
+			var results []Result
+			switch strings.ToLower(method) {
+			case "tfidf":
+				results = SearchTFIDF(corpus, tokens)
+			default:
+				return fmt.Errorf("unknown method %q, only tfidf is supported", method)
+			}
+
+			if len(results) == 0 {
+				Warningln("No results found for the provided query.")
+				return nil
+			}
+
+			if limit > 0 && len(results) > limit {
+				results = results[:limit]
+			}
+
+			Titleln("Results (%s)", strings.ToUpper(method))
+			for i, res := range results {
+				Headerln("%d. %s", i+1, res.Doc.Path)
+				Infopln("Score: %.5f", res.Score)
+			}
 			return nil
 		},
 	}
+
+	cmd.Flags().StringVar(&indexPath, "index", "", "Path to a saved index (default .okapinote/index.json under CWD)")
+	cmd.Flags().StringVar(&method, "method", "tfidf", "Scoring method to use (tfidf)")
+	cmd.Flags().IntVar(&limit, "limit", 10, "Maximum number of results to return (<=0 for all)")
+	return cmd
 }
 
 func newExplainCommand() *cobra.Command {
