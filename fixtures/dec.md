@@ -1,0 +1,33 @@
+# December
+
+- **1**: In 1959, representatives of 12 countries, including the United States, signed a treaty in Washington setting aside Antarctica as a scientific preserve, free from military activity.
+- **2**: In 1954, the Senate voted to condemn Sen. Joseph R. McCarthy, R Wis., for “conduct that tends to bring the Senate into dishonor and disrepute.”
+- **3**: In 1984, more than 4,000 people died after a cloud of gas escaped from a pesticide plant operated by a Union Carbide subsidiary in Bhopal, India.
+- **4**: In 1945, the Senate approved United States participation in the United Nations.
+- **5**: In 1933, national Prohibition came to an end as Utah became the 36th state to ratify the 21st Amendment to the Constitution, repealing the 18th Amendment.
+- **6**: In 1923, a presidential address was broadcast on radio for the first time as President Coolidge spoke to a joint session of Congress.
+- **7**: In 1941, Japanese warplanes attacked the home base of the United States Pacific fleet at Pearl Harbor, an act that led to America’s entry into World War II.
+- **8**: In 1941, the United States entered World War II as Congress declared war against Japan, a day after the attack on Pearl Harbor.
+- **9**: In 2000, the United States Supreme Court voted, 5 to 4, to stop the vote counting in Florida, ending Vice President Al Gore’s presidential hopes.
+- **10**: In 1948, the U.N. General Assembly adopted its Universal Declaration on Human Rights.
+- **11**: In 1941, Germany and Italy declared war on the United States; the U.S. responded in kind.
+- **12**: In 1963, Kenya gained its independence from Britain.
+- **13**: In 1981, authorities in Poland imposed martial law in a crackdown on the Solidarity labor movement. Martial law formally ended in 1983.
+- **14**: In 1981, Israel annexed the Golan Heights, seized from Syria in 1967.
+- **15**: In 1916, the French defeated the Germans in the World War I Battle of Verdun.
+- **16**: In 1950, President Truman proclaimed a national state of emergency in order to fight “Communist imperialism.”
+- **17**: In 1903, Orville and Wilbur Wright took the first successful man-powered airplane flights, near Kitty Hawk, North Carolina.
+- **18**: In 1957, the Shippingport Atomic Power Station in Pennsylvania, the first civilian nuclear facility to generate electricity in the United States, went online.
+- **19**: In 1998, President Bill Clinton was impeached on charges of perjury and obstruction of justice by a divided House of Representatives, which recommended virtually along party lines that the Senate remove the nation’s 42d President from office.
+- **20**: In 1989, the United States launched Operation Just Cause, sending troops into Panama to topple the government of General Manuel Noriega.
+- **21**: In 1988, a terrorist bomb exploded aboard a Pan Am Boeing 747 over Lockerbie, Scotland, killing 270 people.
+- **22**: In 1864, during the Civil War, Union Gen. William T. Sherman sent a message to President Lincoln from Georgia, saying, “I beg to present you as a Christmas gift the city of Savannah.”
+- **23**: In 1986, the experimental airplane Voyager, piloted by Dick Rutan and Jeana Yeager, completed the first non-stop, around-the-world flight without refueling as it landed safely at Edwards Air Force Base in California.
+- **24**: In 1992, President Bush pardoned former Defense Secretary Caspar Weinberger and five others in the Iran-Contra scandal.
+- **25**: In 1991, Soviet President Mikhail S. Gorbachev went on television to announce his resignation.
+- **26**: In 2004, the world’s most powerful earthquake in 40 years erupted underwater off the Indonesian island of Sumatra and sent walls of water barreling thousands of miles, killing more than 200,000 people in half a dozen countries across South and Southeast Asia.
+- **27**: In 1979, Soviet forces seized control of Afghanistan. President Hafizullah Amin, who was overthrown and executed, was replaced by Babrak Karmal.
+- **28**: In 1981, Elizabeth Jordan Carr, the first American test-tube baby, was born in Norfolk, Va.
+- **29**: In 1940, during World War II, Germany began dropping incendiary bombs on London.
+- **30**: In 1972, the United States halted its heavy bombing of North Vietnam.
+- **31**: In 1946, President Truman officially proclaimed the end of hostilities in World War II.
