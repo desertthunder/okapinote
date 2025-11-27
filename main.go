@@ -82,7 +82,7 @@ func newSearchCommand() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "search <query>",
-		Short: "Search indexed notes using TF-IDF scoring.",
+		Short: "Search indexed notes using TF-IDF or BM25 scoring.",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			query := args[0]
@@ -107,34 +107,39 @@ func newSearchCommand() *cobra.Command {
 				return err
 			}
 
-			var results []Result
 			switch strings.ToLower(method) {
-			case "tfidf":
-				results = SearchTFIDF(corpus, tokens)
+			case "", "tfidf":
+				results := limitResults(SearchTFIDF(corpus, tokens), limit)
+				if len(results) == 0 {
+					Warningln("No results found for the provided query.")
+					return nil
+				}
+				renderSingleResults("TF-IDF", results)
+			case "bm25":
+				results := limitResults(SearchBM25(corpus, tokens, DefaultBM25Params), limit)
+				if len(results) == 0 {
+					Warningln("No results found for the provided query.")
+					return nil
+				}
+				renderSingleResults("BM25", results)
+			case "both":
+				tfidf := limitResults(SearchTFIDF(corpus, tokens), limit)
+				bm25 := limitResults(SearchBM25(corpus, tokens, DefaultBM25Params), limit)
+				if len(tfidf) == 0 && len(bm25) == 0 {
+					Warningln("No results found for the provided query.")
+					return nil
+				}
+				renderDualResults(tfidf, bm25)
 			default:
-				return fmt.Errorf("unknown method %q, only tfidf is supported", method)
+				return fmt.Errorf("unknown method %q (expected tfidf, bm25, or both)", method)
 			}
 
-			if len(results) == 0 {
-				Warningln("No results found for the provided query.")
-				return nil
-			}
-
-			if limit > 0 && len(results) > limit {
-				results = results[:limit]
-			}
-
-			Titleln("Results (%s)", strings.ToUpper(method))
-			for i, res := range results {
-				Headerln("%d. %s", i+1, res.Doc.Path)
-				Infopln("Score: %.5f", res.Score)
-			}
 			return nil
 		},
 	}
 
 	cmd.Flags().StringVar(&indexPath, "index", "", "Path to a saved index (default .okapinote/index.json under CWD)")
-	cmd.Flags().StringVar(&method, "method", "tfidf", "Scoring method to use (tfidf)")
+	cmd.Flags().StringVar(&method, "method", "tfidf", "Scoring method: tfidf, bm25, or both")
 	cmd.Flags().IntVar(&limit, "limit", 10, "Maximum number of results to return (<=0 for all)")
 	return cmd
 }
@@ -154,4 +159,58 @@ func newExplainCommand() *cobra.Command {
 			return nil
 		},
 	}
+}
+
+func limitResults(results []Result, limit int) []Result {
+	if limit <= 0 || len(results) <= limit {
+		return results
+	}
+	return results[:limit]
+}
+
+func renderSingleResults(label string, results []Result) {
+	Titleln("Results (%s)", label)
+	for i, res := range results {
+		Headerln("%d. %s", i+1, res.Doc.Path)
+		Infopln("Score: %.5f", res.Score)
+	}
+}
+
+func renderDualResults(tfidf, bm25 []Result) {
+	Titleln("Results (TF-IDF vs BM25)")
+	header := fmt.Sprintf("%-4s %-40s %-10s | %-4s %-40s %-10s", "#", "TF-IDF Doc", "Score", "#", "BM25 Doc", "Score")
+	Headerln("%s", header)
+
+	maxRows := len(tfidf)
+	if len(bm25) > maxRows {
+		maxRows = len(bm25)
+	}
+
+	for i := 0; i < maxRows; i++ {
+		leftRank, leftDoc, leftScore := "-", "-", "-"
+		rightRank, rightDoc, rightScore := "-", "-", "-"
+
+		if i < len(tfidf) {
+			leftRank = fmt.Sprintf("%d", i+1)
+			leftDoc = shortenPath(tfidf[i].Doc.Path, 40)
+			leftScore = fmt.Sprintf("%.5f", tfidf[i].Score)
+		}
+		if i < len(bm25) {
+			rightRank = fmt.Sprintf("%d", i+1)
+			rightDoc = shortenPath(bm25[i].Doc.Path, 40)
+			rightScore = fmt.Sprintf("%.5f", bm25[i].Score)
+		}
+
+		Infopln("%-4s %-40s %-10s | %-4s %-40s %-10s", leftRank, leftDoc, leftScore, rightRank, rightDoc, rightScore)
+	}
+}
+
+func shortenPath(path string, width int) string {
+	if len(path) <= width {
+		return path
+	}
+	if width <= 3 {
+		return path[:width]
+	}
+	return "..." + path[len(path)-(width-3):]
 }
