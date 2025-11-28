@@ -3,6 +3,7 @@ package main
 type Document struct {
 	ID     int
 	Path   string
+	Terms  []string
 	Tokens map[string]int
 	Length int
 }

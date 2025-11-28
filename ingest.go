@@ -6,10 +6,11 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
+	"unicode"
 
+	"github.com/reiver/go-porterstemmer"
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/extension"
 	"github.com/yuin/goldmark/renderer/html"
@@ -18,7 +19,6 @@ import (
 
 var (
 	markdownExtensions = map[string]struct{}{".md": {}, ".markdown": {}}
-	tokenPattern       = regexp.MustCompile(`[a-z0-9]+`)
 	markdownRenderer   = goldmark.New(
 		goldmark.WithExtensions(extension.GFM),
 		goldmark.WithRendererOptions(
@@ -61,20 +61,58 @@ func MarkdownToText(content []byte) (string, error) {
 }
 
 func Tokenize(input string) []string {
-	lower := strings.ToLower(input)
-	matches := tokenPattern.FindAllString(lower, -1)
-	if len(matches) == 0 {
+	if input == "" {
 		return nil
 	}
 
-	tokens := make([]string, 0, len(matches))
-	for _, token := range matches {
-		if _, stop := stopwords[token]; stop {
-			continue
+	runes := []rune(input)
+	tokens := make([]string, 0, len(runes)/4)
+	var buf strings.Builder
+
+	flush := func() {
+		if buf.Len() == 0 {
+			return
 		}
-		tokens = append(tokens, token)
+		word := buf.String()
+		buf.Reset()
+		word = strings.ToLower(word)
+		word = lemmatize(word)
+		stem := porterstemmer.StemString(word)
+		if _, stop := stopwords[stem]; stop {
+			return
+		}
+		tokens = append(tokens, stem)
+	}
+
+	for i := 0; i < len(runes); i++ {
+		r := unicode.ToLower(runes[i])
+		switch {
+		case unicode.IsLetter(r) || unicode.IsDigit(r):
+			buf.WriteRune(r)
+		case isLinkingApostrophe(r) && buf.Len() > 0 && hasNextAlphaNum(runes, i+1):
+			continue
+		default:
+			flush()
+		}
+	}
+	flush()
+
+	if len(tokens) == 0 {
+		return nil
 	}
 	return tokens
+}
+
+func isLinkingApostrophe(r rune) bool {
+	return r == '\'' || r == '’'
+}
+
+func hasNextAlphaNum(runes []rune, nextIdx int) bool {
+	if nextIdx >= len(runes) {
+		return false
+	}
+	r := unicode.ToLower(runes[nextIdx])
+	return unicode.IsLetter(r) || unicode.IsDigit(r)
 }
 
 func BuildCorpus(root string) (*Corpus, error) {
@@ -115,6 +153,7 @@ func BuildCorpus(root string) (*Corpus, error) {
 		doc := Document{
 			ID:     len(docs),
 			Path:   docPath,
+			Terms:  append([]string(nil), tokens...),
 			Tokens: tokenCounts,
 			Length: len(tokens),
 		}
