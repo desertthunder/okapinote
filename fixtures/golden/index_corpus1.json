@@ -1,0 +1,104 @@
+{
+  "docs": [
+    {
+      "id": 0,
+      "path": "doc1.md",
+      "terms": [
+        "inform",
+        "retriev",
+        "basic",
+        "cover",
+        "retriev",
+        "idea",
+        "highlight",
+        "score",
+        "fundament"
+      ],
+      "tokens": {
+        "basic": 1,
+        "cover": 1,
+        "fundament": 1,
+        "highlight": 1,
+        "idea": 1,
+        "inform": 1,
+        "retriev": 2,
+        "score": 1
+      },
+      "length": 9
+    },
+    {
+      "id": 1,
+      "path": "doc2.md",
+      "terms": [
+        "inform",
+        "system",
+        "emphas",
+        "rank",
+        "relev",
+        "retriev",
+        "workflow",
+        "experi"
+      ],
+      "tokens": {
+        "emphas": 1,
+        "experi": 1,
+        "inform": 1,
+        "rank": 1,
+        "relev": 1,
+        "retriev": 1,
+        "system": 1,
+        "workflow": 1
+      },
+      "length": 8
+    },
+    {
+      "id": 2,
+      "path": "doc3.md",
+      "terms": [
+        "practic",
+        "token",
+        "split",
+        "text",
+        "inform",
+        "access",
+        "experi",
+        "evalu"
+      ],
+      "tokens": {
+        "access": 1,
+        "evalu": 1,
+        "experi": 1,
+        "inform": 1,
+        "practic": 1,
+        "split": 1,
+        "text": 1,
+        "token": 1
+      },
+      "length": 8
+    }
+  ],
+  "df": {
+    "access": 1,
+    "basic": 1,
+    "cover": 1,
+    "emphas": 1,
+    "evalu": 1,
+    "experi": 2,
+    "fundament": 1,
+    "highlight": 1,
+    "idea": 1,
+    "inform": 3,
+    "practic": 1,
+    "rank": 1,
+    "relev": 1,
+    "retriev": 2,
+    "score": 1,
+    "split": 1,
+    "system": 1,
+    "text": 1,
+    "token": 1,
+    "workflow": 1
+  },
+  "n": 3,
+  "avg_len": 8.333333333333334
+}

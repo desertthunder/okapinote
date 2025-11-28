@@ -1,0 +1,32 @@
+{
+  "method": "both",
+  "tfidf": [
+    {
+      "rank": 1,
+      "path": "doc1.md",
+      "score": 0.686512104608772
+    },
+    {
+      "rank": 2,
+      "path": "doc2.md",
+      "score": 0.4054651081081644
+    }
+  ],
+  "bm25": [
+    {
+      "rank": 1,
+      "path": "doc1.md",
+      "score": 0.7834924605604765
+    },
+    {
+      "rank": 2,
+      "path": "doc2.md",
+      "score": 0.614597781945273
+    },
+    {
+      "rank": 3,
+      "path": "doc3.md",
+      "score": 0.13597901489258918
+    }
+  ]
+}
