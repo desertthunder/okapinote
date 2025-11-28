@@ -10,6 +10,7 @@ import (
 type DocumentDTO struct {
 	ID     int            `json:"id"`
 	Path   string         `json:"path"`
+	Terms  []string       `json:"terms"`
 	Tokens map[string]int `json:"tokens"`
 	Length int            `json:"length"`
 }
@@ -22,7 +23,7 @@ type CorpusDTO struct {
 }
 
 func defaultIndexPath(root string) string {
-	return filepath.Join(root, ".okapinote", "index.json")
+	return filepath.Join(root, ".mdsearch", "index.json")
 }
 
 func SaveCorpus(path string, corpus *Corpus) (string, error) {

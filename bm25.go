@@ -41,16 +41,13 @@ func SearchBM25(c *Corpus, queryTerms []string, params BM25Params) []Result {
 	results := make([]Result, 0, len(c.Docs))
 	for _, doc := range c.Docs {
 		score := 0.0
-		docLen := float64(doc.Length)
 		for _, term := range unique {
 			freq := doc.Tokens[term]
 			if freq <= 0 {
 				continue
 			}
 			idf := c.BM25IDF(term)
-			numerator := float64(freq) * (params.K1 + 1)
-			denominator := float64(freq) + params.K1*(1-params.B+params.B*docLen/avgLen)
-			score += idf * (numerator / denominator)
+			score += bm25TermContribution(freq, doc.Length, avgLen, idf, params)
 		}
 		if score > 0 {
 			results = append(results, Result{Doc: doc, Score: score})
@@ -65,4 +62,13 @@ func SearchBM25(c *Corpus, queryTerms []string, params BM25Params) []Result {
 	})
 
 	return results
+}
+
+func bm25TermContribution(freq int, docLen int, avgLen float64, idf float64, params BM25Params) float64 {
+	if freq <= 0 || docLen <= 0 || avgLen <= 0 {
+		return 0
+	}
+	numerator := float64(freq) * (params.K1 + 1)
+	denominator := float64(freq) + params.K1*(1-params.B+params.B*(float64(docLen)/avgLen))
+	return idf * (numerator / denominator)
 }
