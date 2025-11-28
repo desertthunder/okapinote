@@ -81,7 +81,7 @@ func newIndexCommand() *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&indexPath, "index", "", "Path to write the index (default .mdsearch/index.json under root)")
+	cmd.Flags().StringVar(&indexPath, "index", "", "Path to write the index (default .okapinote/index.json under root)")
 	return cmd
 }
 
@@ -96,7 +96,7 @@ func newSearchCommand() *cobra.Command {
 		Short: "Search indexed notes using TF-IDF or BM25 scoring.",
 		Long:  "Queries the saved index and ranks documents using TF-IDF, BM25, or both methods.",
 		Example: strings.TrimSpace(`
-  okapinote search "knowledge graph" --index notes/.mdsearch/index.json
+  okapinote search "knowledge graph" --index notes/.okapinote/index.json
   okapinote search "ranking function" --method bm25 --json`),
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -177,7 +177,7 @@ func newSearchCommand() *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&indexPath, "index", "", "Path to a saved index (default .mdsearch/index.json under CWD)")
+	cmd.Flags().StringVar(&indexPath, "index", "", "Path to a saved index (default .okapinote/index.json under CWD)")
 	cmd.Flags().StringVar(&method, "method", "tfidf", "Scoring method: tfidf, bm25, or both")
 	cmd.Flags().IntVar(&limit, "limit", 10, "Maximum number of results to return (<=0 for all)")
 	cmd.Flags().BoolVar(&jsonOutput, "json", false, "Emit search results as JSON")
@@ -191,7 +191,7 @@ func newExplainCommand() *cobra.Command {
 		Short: "Explain TF-IDF and BM25 contributions for a document.",
 		Long:  "Looks up a document in the index and reports per-term TF-IDF and BM25 contributions.",
 		Example: strings.TrimSpace(`
-  okapinote explain doc1.md "information retrieval" --index notes/.mdsearch/index.json`),
+  okapinote explain doc1.md "information retrieval" --index notes/.okapinote/index.json`),
 		Args: cobra.MatchAll(cobra.ExactArgs(2)),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			docPath := filepath.Clean(args[0])
@@ -234,7 +234,7 @@ func newExplainCommand() *cobra.Command {
 		},
 	}
 
-	cmd.Flags().StringVar(&indexPath, "index", "", "Path to a saved index (default .mdsearch/index.json under CWD)")
+	cmd.Flags().StringVar(&indexPath, "index", "", "Path to a saved index (default .okapinote/index.json under CWD)")
 	return cmd
 }
 
@@ -258,12 +258,9 @@ func renderDualResults(tfidf, bm25 []Result) {
 	header := fmt.Sprintf("%-4s %-40s %-10s | %-4s %-40s %-10s", "#", "TF-IDF Doc", "Score", "#", "BM25 Doc", "Score")
 	Headerln("%s", header)
 
-	maxRows := len(tfidf)
-	if len(bm25) > maxRows {
-		maxRows = len(bm25)
-	}
+	maxRows := max(len(bm25), len(tfidf))
 
-	for i := 0; i < maxRows; i++ {
+	for i := range maxRows {
 		leftRank, leftDoc, leftScore := "-", "-", "-"
 		rightRank, rightDoc, rightScore := "-", "-", "-"
 

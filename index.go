@@ -23,7 +23,7 @@ type CorpusDTO struct {
 }
 
 func defaultIndexPath(root string) string {
-	return filepath.Join(root, ".mdsearch", "index.json")
+	return filepath.Join(root, ".okapinote", "index.json")
 }
 
 func SaveCorpus(path string, corpus *Corpus) (string, error) {
